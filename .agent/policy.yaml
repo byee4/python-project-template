@@ -1,0 +1,54 @@
+# Machine-enforced agent policy, read by .agent/hooks/pre_tool_guard.py for every agent
+# (Claude Code, Codex, or a wrapper). deny = blocked; ask = a human approves.
+# Text rules in AGENTS.md are advice; these are enforcement. Tune with scripts/agent_audit_report.py.
+version: 1
+enforcement:
+  deny_write_paths:
+  - .env
+  - .env.[!e]*
+  - .git/**
+  - '**/*credentials*'
+  - '**/*.pem'
+  - ~/.aws/**
+  - ~/.ssh/**
+  - logs/agent/**
+  ask_write_paths:
+  - .agent/**
+  - .agents/**
+  - .claude/**
+  - .codex/**
+  - .github/**
+  - .pre-commit-config.yaml
+  - .mcp.json
+  deny_read_paths:
+  - .env
+  - .env.[!e]*
+  - ~/.aws/credentials
+  - ~/.ssh/**
+  - '**/*.pem'
+  deny_commands:
+  # Shell access to .env (path rules only cover file tools); .env.example is fine.
+  - '(^|[\s<>=;&|(/"])(\./)?\.env(?!\.example)(\.[\w-]+)?($|[\s;&|)"])'
+  - \bgit(\s+-C\s+\S+)*\s+push\b.*(\s-f\b|--force)
+  - \bgit(\s+-C\s+\S+)*\s+push\b.*\b(main|master)\b
+  - \bgit(\s+-C\s+\S+)*\s+push\s+\S+\s+HEAD:(main|master)\b
+  - \bgit(\s+-C\s+\S+)*\s+reset\s+--hard\s+origin
+  - \bgit(\s+-C\s+\S+)*\s+commit\b.*--no-verify
+  - \bcurl\b[^|]*\|\s*(ba|z)?sh\b
+  - \bchmod\s+-R\s+777\b
+  - \bgit(\s+-C\s+\S+)*\s+config\b.*core\.hooksPath
+  - \bgit(\s+-C\s+\S+)*\s+push\b.*\s--tags\b.*(-f|--force)
+  # Ask only before outward or hard-to-undo actions. Codex can't ask from a hook, so
+  # .codex/rules/policy.rules prompts for the same commands there; keep the two in step.
+  ask_commands:
+  - \bgit(\s+-C\s+\S+)*\s+push\b
+  - \bgit(\s+-C\s+\S+)*\s+tag\b
+  - \bgit(\s+-C\s+\S+)*\s+reset\s+--hard\b
+  - \bgit(\s+-C\s+\S+)*\s+clean\b
+  - \bgit(\s+-C\s+\S+)*\s+(checkout|restore)\s+\.(\s|$)
+  - \brm\s+-[a-zA-Z]*[rR]
+  - \bgh\s+pr\s+merge\b
+  - \bgh\s+release\b
+  - \btwine\s+upload\b
+  - \buv\s+publish\b
+  - \bdocker\s+push\b

@@ -3,8 +3,8 @@
 A batteries-included starter for an **AI-agent-driven Python command-line tool**.
 Copy it, run one command to rename it, and you have a working CLI with tests,
 linting, CI, and one-command paths to **PyPI, uv, conda, and Docker** — plus the
-`AGENTS.md` / `CLAUDE.md` / `.claude/skills/` docs an AI agent needs to extend it
-correctly from the first prompt.
+`AGENTS.md` / `CLAUDE.md` / `.agents/skills/` docs and the enforced agent control plane
+(`.agent/` hooks + policy) an AI agent needs to extend it correctly from the first prompt.
 
 > New here? Jump to [Quickstart](#quickstart). Want to know what every file does?
 > See [Component reference](#component-reference).
@@ -63,11 +63,11 @@ No `uv`? Use plain pip: `python -m venv .venv && source .venv/bin/activate && ma
 | Logic/CLI split | `core.py` (pure, tested) vs `cli.py` (thin wrapper) |
 | Tests | `pytest` + Click's `CliRunner` |
 | Lint/format | `ruff` (config in `pyproject.toml`) |
-| CI | GitHub Actions: ruff + pytest on Python 3.10–3.12 |
+| CI | GitHub Actions: `.agent/done.sh` on Python 3.10/3.12/3.14, pre-commit, zizmor; Dependabot |
 | Publish to PyPI | GitHub Actions **trusted publishing** on release (no stored token) |
 | Build backend | `hatchling` |
 | Distribution | PyPI · uv · conda · Docker |
-| AI-agent docs | `AGENTS.md`, `CLAUDE.md`, `.claude/skills/` |
+| AI-agent docs + guard rails | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.agent/` (hooks, policy, done.sh) |
 | Scaffolding | `scripts/create_project.py`, `scripts/init.py`, `Makefile` |
 
 ---
@@ -92,7 +92,7 @@ rewrites to your package name.
   package version (keep it in sync with `pyproject.toml`).
 
 **Golden rule:** keep `cli.py` thin, put logic in `core.py`. The
-[`add-command`](.claude/skills/add-command/SKILL.md) skill walks through it.
+[`add-command`](.agents/skills/add-command/SKILL.md) skill walks through it.
 
 ### Tests — `tests/`
 
@@ -114,17 +114,22 @@ The single config file for the whole project:
 - `[build-system]` — `hatchling` build backend.
 - `[tool.ruff]` / `[tool.pytest.ini_options]` — lint and test configuration.
 
-### AI-agent documentation
+### AI-agent documentation and guard rails
 
-- **`AGENTS.md`** — operating instructions for AI agents *and* humans: project
-  shape, the core/CLI split rule, branch/commit conventions, and a
-  "before reporting done" checklist. The provider-neutral source of truth.
-- **`CLAUDE.md`** — one line pointing Claude at `AGENTS.md` (so both tools read
-  the same rules).
-- **`.claude/skills/`** — task-scoped runbooks an agent auto-loads when relevant:
-  - **`add-command/SKILL.md`** — how to add a new CLI subcommand the right way
-    (logic in `core.py`, thin command, tests, docs).
-  - **`release/SKILL.md`** — how to cut a versioned release and publish to PyPI.
+- **`AGENTS.md`** — the cross-tool instructions file (read natively by Codex, Cursor, Copilot,
+  Gemini CLI and others): project shape, rules, definition of done. Kept short on purpose.
+- **`CLAUDE.md`** — starts with `@AGENTS.md`, which imports it. (Claude Code reads `CLAUDE.md`;
+  a plain markdown link to `AGENTS.md` is *not* loaded.) Claude-specific notes go below the import.
+- **`.agents/skills/`** — task runbooks in the open Agent Skills format (`SKILL.md`), read
+  natively by Codex; `.claude/skills/` holds one symlink per skill for Claude Code:
+  `add-command`, `release`, `ship-change`.
+- **`.agent/`** — hooks and policy shared by every agent: `hooks/pre_tool_guard.py` (blocks
+  force-push, push to `main`, `.env` access; asks before pushing, publishing or discarding work),
+  `hooks/post_edit_check.sh` (instant ruff feedback), `hooks/stop_gate.sh` (no "done" until
+  `.agent/done.sh` passes) and `policy.yaml`. They're wired up in `.claude/settings.json`
+  (with permission rules and the Bash sandbox), `.codex/hooks.json` and `.codex/rules/`.
+  Run `make hooks` once to install the pre-commit hook. `tests/test_agent_kit.py` checks the
+  wiring stays intact.
 
 ### Docs — `docs/`
 
@@ -180,7 +185,7 @@ The single config file for the whole project:
 ## Developing
 
 - Put real logic in `src/<pkg>/core.py`; keep `cli.py` a thin wrapper.
-- **Add a subcommand:** follow [`.claude/skills/add-command`](.claude/skills/add-command/SKILL.md).
+- **Add a subcommand:** follow [`.agents/skills/add-command`](.agents/skills/add-command/SKILL.md).
 - `make help` lists every target. Typical loop: `make fmt && make test`.
 
 ---

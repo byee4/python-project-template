@@ -35,6 +35,8 @@ EXCLUDED_NAMES = {
     ".ruff_cache",
     ".mypy_cache",
     ".DS_Store",
+    "settings.local.json",  # personal Claude Code state
+    "worktrees",
 }
 EXCLUDED_SUFFIXES = {".pyc", ".egg-info"}
 # The template's own generator should not travel into generated projects;
@@ -147,7 +149,7 @@ def copy_template(source: Path, target: Path) -> None:
             skip |= {name for name in names if name in EXCLUDED_SCRIPTS}
         return skip
 
-    shutil.copytree(source, target, ignore=ignore)
+    shutil.copytree(source, target, ignore=ignore, symlinks=True)  # keep .claude/skills links
 
 
 def replace_template_identifiers(target: Path, slug: str, name: str, owner: str) -> None:
@@ -399,7 +401,7 @@ def main() -> int:
         create_github_repository(target, args.github, args.visibility)
 
     print(f"Created {args.name} at {target}")
-    print(f"Next: cd {target} && make setup && make test")
+    print(f"Next: cd {target} && make setup && make hooks && make test")
     return 0
 
 

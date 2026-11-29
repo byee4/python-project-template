@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "GUARD_ASK_MODE=codex python3 \"$(git rev-parse --show-toplevel)\"/.agent/hooks/pre_tool_guard.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 60,
+            "command": "\"$(git rev-parse --show-toplevel)\"/.agent/hooks/post_edit_check.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 900,
+            "command": "\"$(git rev-parse --show-toplevel)\"/.agent/hooks/stop_gate.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
