@@ -27,3 +27,9 @@ conda-bld/
 .DS_Store
 
 /.codebase-memory/
+
+# Agent audit log (local)
+logs/agent/*.jsonl
+
+# Singularity/Apptainer images pulled from the container registry
+*.sif

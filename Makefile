@@ -1,6 +1,6 @@
 # Convenience targets. `make help` lists them. Uses uv when available.
 .DEFAULT_GOAL := help
-.PHONY: help setup dev test lint fmt build clean docker publish-test publish
+.PHONY: help setup hooks dev test lint fmt build clean docker publish-test publish
 
 PY ?= python
 
@@ -10,6 +10,9 @@ help: ## Show this help
 
 setup: ## Create a venv and install the package with dev extras (uv)
 	uv venv && uv pip install -e ".[dev]"
+
+hooks: ## Install the git pre-commit hook (same checks as CI)
+	uvx pre-commit install
 
 dev: ## Editable install with dev extras into the active environment (pip)
 	$(PY) -m pip install -e ".[dev]"
