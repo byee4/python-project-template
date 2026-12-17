@@ -24,9 +24,10 @@ The Stop hook runs this automatically; paste its output in the PR.
 
 ## Guard rails (enforced, not optional)
 - `.agent/hooks/pre_tool_guard.py` blocks force-push, push to `main`, `--no-verify`, piping curl
-  to a shell, and reading/writing `.env`. It asks a human before pushing, tagging, publishing,
+  to a shell, and reading/writing `.env`. It asks a human before merging, pushing tags, publishing,
   discarding uncommitted work (`git reset --hard`, `git clean`, `git checkout .`), recursive
   deletes, and edits to the agent config (`.agent/`, `.agents/`, `.claude/`, `.codex/`, `.github/`).
+- Commits, feature-branch pushes, PRs and comments need no approval.
 - These apply in Claude Code's auto mode too. Codex prompts for the same commands via
   `.codex/rules/policy.rules`.
 - MCP servers: only those the user approves; project `.mcp.json` servers are not auto-enabled.

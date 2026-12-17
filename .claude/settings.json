@@ -12,12 +12,11 @@
       "Bash(bash .agent/done.sh)"
     ],
     "ask": [
-      "Bash(git push:*)",
       "Bash(gh pr merge:*)",
+      "Bash(gh release create:*)",
+      "Bash(gh repo delete:*)",
       "Bash(twine:*)",
-      "Bash(uv publish:*)",
-      "Bash(gh release:*)",
-      "Bash(git tag:*)"
+      "Bash(uv publish:*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -32,6 +31,10 @@
   },
   "sandbox": {
     "enabled": true,
+    "excludedCommands": [
+      "git push *",
+      "gh *"
+    ],
     "filesystem": {
       "denyRead": [
         "~/.aws/credentials",
