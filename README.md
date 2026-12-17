@@ -124,7 +124,7 @@ The single config file for the whole project:
   natively by Codex; `.claude/skills/` holds one symlink per skill for Claude Code:
   `add-command`, `release`, `ship-change`.
 - **`.agent/`** — hooks and policy shared by every agent: `hooks/pre_tool_guard.py` (blocks
-  force-push, push to `main`, `.env` access; asks before pushing, publishing or discarding work),
+  force-push, push to `main`, `.env` access; asks before merging, publishing or discarding work),
   `hooks/post_edit_check.sh` (instant ruff feedback), `hooks/stop_gate.sh` (no "done" until
   `.agent/done.sh` passes) and `policy.yaml`. They're wired up in `.claude/settings.json`
   (with permission rules and the Bash sandbox), `.codex/hooks.json` and `.codex/rules/`.
